@@ -23,7 +23,7 @@ function App() {
     setReply("");
 
     try {
-      const response = await fetch("https://email-reply-backend-zpnv.onrender.com/api/email/generate", {
+      const response = await fetch("https://email-reply-backend-1.onrender.com/api/email/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content, tone }),

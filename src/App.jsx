@@ -4,18 +4,38 @@ import {
   TextField,
   Button,
   Typography,
-  MenuItem,
   Box,
   CssBaseline,
   Paper,
   CircularProgress,
+  ToggleButton,
+  ToggleButtonGroup,
+  IconButton,
+  Tooltip,
+  Snackbar,
 } from "@mui/material";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import MailOutlineIcon from "@mui/icons-material/MailOutline";
+import TuneIcon from "@mui/icons-material/Tune";
+import "./App.css";
+
+const toneOptions = [
+  { value: "", label: "Auto" },
+  { value: "formal", label: "Formal" },
+  { value: "polite", label: "Polite" },
+  { value: "friendly", label: "Friendly" },
+  { value: "casual", label: "Casual" },
+];
+
+const API_URL = "https://email-reply-backend-1.onrender.com/api/email/generate";
 
 function App() {
   const [content, setContent] = useState("");
   const [tone, setTone] = useState("");
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -23,7 +43,7 @@ function App() {
     setReply("");
 
     try {
-      const response = await fetch("https://email-reply-backend-1.onrender.com/api/email/generate", {
+      const response = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content, tone }),
@@ -39,47 +59,119 @@ function App() {
     }
   };
 
+  const handleToneChange = (_event, nextTone) => {
+    if (nextTone !== null) {
+      setTone(nextTone);
+    }
+  };
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(reply);
+    setCopied(true);
+  };
+
   return (
     <>
       <CssBaseline />
       <Box
+        className="app-shell"
         sx={{
           minHeight: "100vh",
-          backgroundColor: "#fafafa",
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          px: 2,
+          px: { xs: 2, md: 4 },
+          py: { xs: 3, md: 5 },
         }}
       >
-        <Container maxWidth="sm">
-          <Paper
-            elevation={3}
-            sx={{
-              p: 5,
-              borderRadius: 3,
-              textAlign: "center",
-              backgroundColor: "#fff",
-            }}
-          >
-            {/* Heading */}
+        <Container maxWidth="lg" className="app-container">
+          <Box className="intro-panel">
+            <Box className="eyebrow">
+              <MailOutlineIcon fontSize="small" />
+              Smart email replies
+            </Box>
             <Typography
-              variant="h4"
-              gutterBottom
+              component="h1"
               sx={{
-                fontWeight: "bold",
-                mb: 4,
-                color: "#222",
-                fontFamily: "Roboto, sans-serif",
+                color: "#f8fbff",
+                fontSize: { xs: "2.35rem", md: "4rem" },
+                fontWeight: 800,
+                lineHeight: 1,
+                mb: 2,
               }}
             >
-              Email Reply Generator
+              Draft replies with calm, polished energy.
             </Typography>
+            <Typography
+              sx={{
+                color: "rgba(248, 251, 255, 0.78)",
+                fontSize: { xs: "1rem", md: "1.12rem" },
+                maxWidth: 530,
+              }}
+            >
+              Crisp language, confident tone, and a cleaner inbox rhythm.
+            </Typography>
+            <Box className="signal-row">
+              <Box>
+                <strong>{content.length}</strong>
+                <span>characters</span>
+              </Box>
+              <Box>
+                <strong>{tone ? toneOptions.find((item) => item.value === tone)?.label : "Auto"}</strong>
+                <span>tone</span>
+              </Box>
+              <Box>
+                <strong>{reply ? "Ready" : "Compose"}</strong>
+                <span>status</span>
+              </Box>
+            </Box>
+          </Box>
 
-            {/* Form */}
+          <Paper
+            elevation={0}
+            className="glass-card"
+            sx={{
+              p: { xs: 2.5, sm: 4 },
+              borderRadius: "8px",
+            }}
+          >
+            <Box className="card-header">
+              <Box>
+                <Typography
+                  component="p"
+                  sx={{
+                    color: "#6a7285",
+                    fontSize: "0.82rem",
+                    fontWeight: 700,
+                    textTransform: "uppercase",
+                  }}
+                >
+                  Reply composer
+                </Typography>
+                <Typography
+                  component="h2"
+                  sx={{
+                    color: "#101828",
+                    fontSize: { xs: "1.65rem", sm: "2.05rem" },
+                    fontWeight: 800,
+                    lineHeight: 1.1,
+                  }}
+                >
+                  Shape the perfect response
+                </Typography>
+              </Box>
+              <Box className="header-icon">
+                <AutoAwesomeIcon />
+              </Box>
+            </Box>
+
             <form onSubmit={handleSubmit}>
+              <Box className="field-label">
+                <MailOutlineIcon fontSize="small" />
+                Original email
+              </Box>
               <TextField
-                label="Original Email Content"
+                placeholder="Original email content"
                 multiline
                 fullWidth
                 rows={6}
@@ -87,61 +179,74 @@ function App() {
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 required
-                sx={{ mb: 3 }}
+                className="ios-field"
+                sx={{ mb: 2.5 }}
               />
 
-              <TextField
-                label="Tone (Optional)"
-                select
+              <Box className="field-label">
+                <TuneIcon fontSize="small" />
+                Tone
+              </Box>
+              <ToggleButtonGroup
+                exclusive
                 fullWidth
                 value={tone}
-                onChange={(e) => setTone(e.target.value)}
-                sx={{ mb: 3 }}
+                onChange={handleToneChange}
+                className="tone-control"
+                aria-label="Reply tone"
               >
-                <MenuItem value="">None</MenuItem>
-                <MenuItem value="formal">Formal</MenuItem>
-                <MenuItem value="polite">Polite</MenuItem>
-                <MenuItem value="friendly">Friendly</MenuItem>
-                <MenuItem value="casual">Casual</MenuItem>
-              </TextField>
+                {toneOptions.map((option) => (
+                  <ToggleButton key={option.value || "auto"} value={option.value}>
+                    {option.label}
+                  </ToggleButton>
+                ))}
+              </ToggleButtonGroup>
 
               <Button
                 type="submit"
                 variant="contained"
                 fullWidth
                 disabled={loading}
+                startIcon={!loading && <AutoAwesomeIcon />}
+                className="generate-button"
                 sx={{
-                  py: 1.5,
+                  mt: 3,
+                  py: 1.55,
+                  borderRadius: "18px",
                   fontSize: "1rem",
-                  backgroundColor: "#1976d2",
                   fontWeight: 600,
                 }}
               >
-                {loading ? <CircularProgress size={24} color="inherit" /> : "GENERATE REPLY"}
+                {loading ? <CircularProgress size={24} color="inherit" /> : "Generate reply"}
               </Button>
             </form>
 
-            {/* Generated reply box */}
             {reply && (
               <Box
-                sx={{
-                  mt: 4,
-                  textAlign: "left",
-                  backgroundColor: "#f9f9f9",
-                  p: 2,
-                  borderRadius: 2,
-                  border: "1px solid #ddd",
-                }}
+                className={reply.startsWith("Error:") ? "reply-card error" : "reply-card"}
               >
-                <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 600 }}>
-                  Generated Reply:
-                </Typography>
+                <Box className="reply-header">
+                  <Typography sx={{ fontWeight: 800, color: "#101828" }}>
+                    Generated reply
+                  </Typography>
+                  {!reply.startsWith("Error:") && (
+                    <Tooltip title="Copy reply">
+                      <IconButton
+                        size="small"
+                        onClick={handleCopy}
+                        aria-label="Copy generated reply"
+                      >
+                        <ContentCopyIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                </Box>
                 <Typography
                   variant="body1"
                   sx={{
                     whiteSpace: "pre-wrap",
-                    fontFamily: "Roboto, sans-serif",
                     lineHeight: 1.6,
+                    color: reply.startsWith("Error:") ? "#9f1239" : "#1f2937",
                   }}
                 >
                   {reply}
@@ -151,9 +256,14 @@ function App() {
           </Paper>
         </Container>
       </Box>
+      <Snackbar
+        open={copied}
+        autoHideDuration={1800}
+        onClose={() => setCopied(false)}
+        message="Reply copied"
+      />
     </>
   );
 }
 
 export default App;
-

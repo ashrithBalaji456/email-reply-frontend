@@ -30,7 +30,9 @@ const toneOptions = [
   { value: "casual", label: "Casual" },
 ];
 
-const API_URL = "https://email-reply-backend-1.onrender.com/api/email/generate";
+const API_URL = import.meta.env.PROD
+  ? "/api/email/generate"
+  : "https://email-reply-backend-1.onrender.com/api/email/generate";
 
 function App() {
   const [content, setContent] = useState("");

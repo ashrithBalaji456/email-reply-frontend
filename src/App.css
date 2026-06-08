@@ -1,10 +1,62 @@
 .app-shell {
   position: relative;
   overflow: hidden;
+  --hero-title: #f8fbff;
+  --hero-copy: rgba(248, 251, 255, 0.78);
+  --card-title: #f8fbff;
+  --card-kicker: rgba(186, 230, 253, 0.78);
+  --panel-border: rgba(255, 255, 255, 0.22);
+  --panel-bg: linear-gradient(145deg, rgba(7, 18, 32, 0.82), rgba(8, 47, 73, 0.6));
+  --panel-shine: linear-gradient(120deg, rgba(255, 255, 255, 0.2), transparent 42%);
+  --field-label: rgba(226, 232, 240, 0.9);
+  --field-bg: rgba(8, 20, 34, 0.78);
+  --field-bg-focus: rgba(12, 31, 48, 0.9);
+  --field-text: #f8fbff;
+  --field-border: rgba(125, 211, 252, 0.22);
+  --field-border-focus: rgba(45, 212, 191, 0.75);
+  --tone-bg: rgba(255, 255, 255, 0.08);
+  --tone-text: rgba(226, 232, 240, 0.82);
+  --tone-hover: rgba(255, 255, 255, 0.12);
+  --reply-bg: rgba(4, 13, 25, 0.58);
+  --reply-border: rgba(45, 212, 191, 0.28);
+  --reply-text: rgba(241, 245, 249, 0.92);
+  --error-text: #fecdd3;
+  --toggle-bg: rgba(255, 255, 255, 0.12);
+  --toggle-text: #fff7ed;
   background:
     linear-gradient(120deg, rgba(255, 136, 77, 0.22), transparent 34%),
     linear-gradient(230deg, rgba(31, 187, 164, 0.34), transparent 42%),
     conic-gradient(from 140deg at 50% 50%, #050c1a, #0a2337, #29112c, #102b2f, #050c1a);
+  transition: background 360ms ease;
+}
+
+.app-shell.mode-bright {
+  --hero-title: #f8fbff;
+  --hero-copy: rgba(248, 251, 255, 0.82);
+  --card-title: #102033;
+  --card-kicker: #0f766e;
+  --panel-border: rgba(255, 255, 255, 0.54);
+  --panel-bg: linear-gradient(145deg, rgba(236, 253, 245, 0.78), rgba(239, 246, 255, 0.64));
+  --panel-shine: linear-gradient(120deg, rgba(255, 255, 255, 0.58), transparent 40%);
+  --field-label: #1f2937;
+  --field-bg: rgba(255, 255, 255, 0.68);
+  --field-bg-focus: rgba(255, 255, 255, 0.92);
+  --field-text: #111827;
+  --field-border: rgba(20, 83, 45, 0.2);
+  --field-border-focus: rgba(13, 148, 136, 0.68);
+  --tone-bg: rgba(15, 23, 42, 0.08);
+  --tone-text: #344054;
+  --tone-hover: rgba(255, 255, 255, 0.78);
+  --reply-bg: rgba(255, 255, 255, 0.68);
+  --reply-border: rgba(15, 118, 110, 0.24);
+  --reply-text: #1f2937;
+  --error-text: #9f1239;
+  --toggle-bg: rgba(255, 255, 255, 0.76);
+  --toggle-text: #0f172a;
+  background:
+    linear-gradient(120deg, rgba(255, 136, 77, 0.4), transparent 38%),
+    linear-gradient(230deg, rgba(20, 184, 166, 0.5), transparent 44%),
+    conic-gradient(from 150deg at 50% 48%, #09333a, #0e7490, #1d4ed8, #7c2d12, #09333a);
 }
 
 .app-shell::before,
@@ -36,6 +88,28 @@
   grid-template-columns: minmax(0, 0.95fr) minmax(420px, 1fr);
   align-items: center;
   gap: clamp(1.5rem, 5vw, 5rem);
+}
+
+.mode-toggle.MuiIconButton-root {
+  position: absolute;
+  top: -1.15rem;
+  right: 0;
+  z-index: 2;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: var(--toggle-text);
+  background: var(--toggle-bg);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(18px);
+  transition: transform 220ms ease, background 220ms ease, color 220ms ease;
+}
+
+.mode-toggle.MuiIconButton-root:hover {
+  transform: translateY(-2px) rotate(10deg);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .intro-panel {
@@ -106,20 +180,21 @@
   position: relative;
   overflow: hidden;
   width: 100%;
-  border: 1px solid rgba(255, 255, 255, 0.46);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(244, 250, 255, 0.68));
+  border: 1px solid var(--panel-border);
+  background: var(--panel-bg);
   box-shadow:
     0 30px 80px rgba(0, 0, 0, 0.36),
-    inset 0 1px 0 rgba(255, 255, 255, 0.84);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
   backdrop-filter: blur(26px) saturate(150%);
   animation: rise-in 860ms 120ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: background 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
 }
 
 .glass-card::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(120deg, rgba(255, 255, 255, 0.62), transparent 38%);
+  background: var(--panel-shine);
   pointer-events: none;
 }
 
@@ -151,15 +226,15 @@
 .field-label {
   position: relative;
   margin-bottom: 0.65rem;
-  color: #344054;
+  color: var(--field-label);
   font-size: 0.9rem;
   font-weight: 800;
 }
 
 .ios-field .MuiOutlinedInput-root {
   border-radius: 22px;
-  color: #111827;
-  background: rgba(255, 255, 255, 0.72);
+  color: var(--field-text);
+  background: var(--field-bg);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.88),
     0 12px 28px rgba(16, 24, 40, 0.08);
@@ -169,20 +244,25 @@
 .ios-field .MuiOutlinedInput-root:hover,
 .ios-field .MuiOutlinedInput-root.Mui-focused {
   transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--field-bg-focus);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
     0 18px 38px rgba(16, 24, 40, 0.13);
 }
 
 .ios-field .MuiOutlinedInput-notchedOutline {
-  border-color: rgba(20, 64, 96, 0.16);
+  border-color: var(--field-border);
 }
 
 .ios-field .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline,
 .ios-field .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: rgba(31, 187, 164, 0.7);
+  border-color: var(--field-border-focus);
   border-width: 1px;
+}
+
+.ios-field textarea::placeholder {
+  color: color-mix(in srgb, var(--field-text) 58%, transparent);
+  opacity: 1;
 }
 
 .tone-control {
@@ -192,7 +272,7 @@
   gap: 0.35rem;
   border-radius: 18px;
   padding: 0.35rem;
-  background: rgba(17, 24, 39, 0.08);
+  background: var(--tone-bg);
   box-shadow: inset 0 1px 3px rgba(16, 24, 40, 0.12);
 }
 
@@ -200,7 +280,7 @@
   min-height: 44px;
   border: 0;
   border-radius: 14px;
-  color: #344054;
+  color: var(--tone-text);
   font-weight: 800;
   text-transform: none;
   transition: transform 180ms ease, background 180ms ease, color 180ms ease, box-shadow 180ms ease;
@@ -208,7 +288,7 @@
 
 .tone-control .MuiToggleButton-root:hover {
   transform: translateY(-1px);
-  background: rgba(255, 255, 255, 0.78);
+  background: var(--tone-hover);
 }
 
 .tone-control .MuiToggleButton-root.Mui-selected,
@@ -254,10 +334,10 @@
 .reply-card {
   position: relative;
   margin-top: 1.75rem;
-  border: 1px solid rgba(15, 118, 110, 0.2);
+  border: 1px solid var(--reply-border);
   border-radius: 8px;
   padding: 1.15rem;
-  background: rgba(255, 255, 255, 0.74);
+  background: var(--reply-bg);
   box-shadow: 0 18px 32px rgba(16, 24, 40, 0.12);
   animation: reply-pop 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -274,6 +354,40 @@
 .reply-header .MuiIconButton-root {
   color: #0f766e;
   background: rgba(15, 118, 110, 0.1);
+}
+
+.loading-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.fire-loader {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 55% 45% 60% 40%;
+  background: linear-gradient(145deg, #fff7ad 12%, #ffb020 42%, #ff5b37 68%, #8b1e12 100%);
+  box-shadow:
+    0 0 12px rgba(255, 176, 32, 0.78),
+    0 0 24px rgba(255, 91, 55, 0.36);
+  transform-origin: 50% 78%;
+  animation: flame-flicker 620ms ease-in-out infinite alternate;
+}
+
+.reply-body {
+  position: relative;
+}
+
+.reply-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(8px);
+  animation:
+    word-rise 460ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards,
+    ember-glow 1050ms ease-out forwards;
+  animation-delay: min(calc(var(--word-index) * 18ms), 900ms);
 }
 
 .reply-header .MuiIconButton-root:hover {
@@ -316,7 +430,53 @@
   }
 }
 
+@keyframes word-rise {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ember-glow {
+  0% {
+    color: #ffedd5;
+    text-shadow:
+      0 0 7px rgba(255, 237, 213, 0.9),
+      0 0 16px rgba(249, 115, 22, 0.7),
+      0 0 28px rgba(220, 38, 38, 0.42);
+  }
+
+  62% {
+    color: #f97316;
+    text-shadow:
+      0 0 5px rgba(251, 146, 60, 0.72),
+      0 0 14px rgba(239, 68, 68, 0.36);
+  }
+
+  100% {
+    color: var(--reply-text);
+    text-shadow: none;
+  }
+}
+
+@keyframes flame-flicker {
+  from {
+    transform: scaleY(0.9) rotate(-5deg);
+    filter: saturate(1);
+  }
+
+  to {
+    transform: scaleY(1.1) rotate(5deg) translateY(-2px);
+    filter: saturate(1.35);
+  }
+}
+
 @media (max-width: 920px) {
+  .mode-toggle.MuiIconButton-root {
+    top: 0;
+    right: 1rem;
+  }
+
   .app-container {
     grid-template-columns: 1fr;
   }
@@ -366,5 +526,10 @@
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 1ms !important;
+  }
+
+  .reply-word {
+    opacity: 1;
+    transform: none;
   }
 }

@@ -18,6 +18,8 @@ import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import MailOutlineIcon from "@mui/icons-material/MailOutline";
 import TuneIcon from "@mui/icons-material/Tune";
+import DarkModeIcon from "@mui/icons-material/DarkMode";
+import LightModeIcon from "@mui/icons-material/LightMode";
 import "./App.css";
 
 const toneOptions = [
@@ -36,6 +38,7 @@ function App() {
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [mode, setMode] = useState("dark");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -70,11 +73,33 @@ function App() {
     setCopied(true);
   };
 
+  const renderReplyText = () => {
+    if (reply.startsWith("Error:")) {
+      return reply;
+    }
+
+    return reply.split(/(\s+)/).map((part, index) => {
+      if (!part.trim()) {
+        return part;
+      }
+
+      return (
+        <span
+          className="reply-word"
+          key={`${part}-${index}`}
+          style={{ "--word-index": index }}
+        >
+          {part}
+        </span>
+      );
+    });
+  };
+
   return (
     <>
       <CssBaseline />
       <Box
-        className="app-shell"
+        className={`app-shell mode-${mode}`}
         sx={{
           minHeight: "100vh",
           display: "flex",
@@ -85,6 +110,16 @@ function App() {
         }}
       >
         <Container maxWidth="lg" className="app-container">
+          <Tooltip title={`Switch to ${mode === "dark" ? "bright" : "dark"} mode`}>
+            <IconButton
+              className="mode-toggle"
+              onClick={() => setMode((currentMode) => (currentMode === "dark" ? "bright" : "dark"))}
+              aria-label={`Switch to ${mode === "dark" ? "bright" : "dark"} mode`}
+            >
+              {mode === "dark" ? <LightModeIcon /> : <DarkModeIcon />}
+            </IconButton>
+          </Tooltip>
+
           <Box className="intro-panel">
             <Box className="eyebrow">
               <MailOutlineIcon fontSize="small" />
@@ -93,7 +128,7 @@ function App() {
             <Typography
               component="h1"
               sx={{
-                color: "#f8fbff",
+                color: "var(--hero-title)",
                 fontSize: { xs: "2.35rem", md: "4rem" },
                 fontWeight: 800,
                 lineHeight: 1,
@@ -104,7 +139,7 @@ function App() {
             </Typography>
             <Typography
               sx={{
-                color: "rgba(248, 251, 255, 0.78)",
+                color: "var(--hero-copy)",
                 fontSize: { xs: "1rem", md: "1.12rem" },
                 maxWidth: 530,
               }}
@@ -140,7 +175,7 @@ function App() {
                 <Typography
                   component="p"
                   sx={{
-                    color: "#6a7285",
+                    color: "var(--card-kicker)",
                     fontSize: "0.82rem",
                     fontWeight: 700,
                     textTransform: "uppercase",
@@ -151,7 +186,7 @@ function App() {
                 <Typography
                   component="h2"
                   sx={{
-                    color: "#101828",
+                    color: "var(--card-title)",
                     fontSize: { xs: "1.65rem", sm: "2.05rem" },
                     fontWeight: 800,
                     lineHeight: 1.1,
@@ -217,7 +252,15 @@ function App() {
                   fontWeight: 600,
                 }}
               >
-                {loading ? <CircularProgress size={24} color="inherit" /> : "Generate reply"}
+                {loading ? (
+                  <Box className="loading-copy">
+                    <CircularProgress size={21} color="inherit" />
+                    <span>Writing reply</span>
+                    <span className="fire-loader" aria-hidden="true" />
+                  </Box>
+                ) : (
+                  "Generate reply"
+                )}
               </Button>
             </form>
 
@@ -226,7 +269,7 @@ function App() {
                 className={reply.startsWith("Error:") ? "reply-card error" : "reply-card"}
               >
                 <Box className="reply-header">
-                  <Typography sx={{ fontWeight: 800, color: "#101828" }}>
+                  <Typography sx={{ fontWeight: 800, color: "var(--card-title)" }}>
                     Generated reply
                   </Typography>
                   {!reply.startsWith("Error:") && (
@@ -246,10 +289,11 @@ function App() {
                   sx={{
                     whiteSpace: "pre-wrap",
                     lineHeight: 1.6,
-                    color: reply.startsWith("Error:") ? "#9f1239" : "#1f2937",
+                    color: reply.startsWith("Error:") ? "var(--error-text)" : "var(--reply-text)",
                   }}
+                  className={reply.startsWith("Error:") ? "reply-body" : "reply-body fire-reveal"}
                 >
-                  {reply}
+                  {renderReplyText()}
                 </Typography>
               </Box>
             )}
